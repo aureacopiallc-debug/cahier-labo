@@ -46,7 +46,7 @@ service cloud.firestore {
     match /depot_produits/{produit} {
       allow read;
       allow write: if request.resource == null
-        || (request.resource.data.keys().hasOnly(['nom','prix','ordre','nature','cible'])
+        || (request.resource.data.keys().hasOnly(['nom','prix','ordre','nature','poste','cible'])
             && request.resource.data.nom is string
             && request.resource.data.nom.size() <= 80
             && request.resource.data.prix is number
