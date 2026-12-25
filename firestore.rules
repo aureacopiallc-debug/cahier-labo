@@ -1,11 +1,12 @@
 rules_version = '2';
 
-// Accès limité aux trois collections de l'application. Tout le reste de
-// la base est fermé, et la forme des documents est vérifiée à l'écriture :
-// un appel qui ne ressemble pas à une saisie du Cahier est rejeté.
+// Deux applications partagent cette base : le Cahier du Labo (fournil de
+// Longuyon) et le Dépôt de Danviller. Chacune a ses collections ; tout le
+// reste est fermé, et la forme des documents est vérifiée à l'écriture.
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ---------- Cahier du Labo ----------
     match /acces/{personne} {
       allow read;
       allow write: if request.resource == null
@@ -31,6 +32,40 @@ service cloud.firestore {
         || (request.resource.data.keys().hasOnly(['d','e'])
             && request.resource.data.d is string
             && request.resource.data.d.size() == 10);
+    }
+
+    // ---------- Dépôt de Danviller ----------
+    match /depot_acces/{personne} {
+      allow read;
+      allow write: if request.resource == null
+        || (request.resource.data.keys().hasOnly(['nom','code','role','ordre'])
+            && request.resource.data.nom is string
+            && request.resource.data.nom.size() <= 60);
+    }
+
+    match /depot_produits/{produit} {
+      allow read;
+      allow write: if request.resource == null
+        || (request.resource.data.keys().hasOnly(['nom','prix','ordre','nature','cible'])
+            && request.resource.data.nom is string
+            && request.resource.data.nom.size() <= 80
+            && request.resource.data.prix is number
+            && request.resource.data.prix >= 0
+            && request.resource.data.prix <= 1000);
+    }
+
+    match /depot_jours/{date} {
+      allow read;
+      allow write: if request.resource == null
+        || (request.resource.data.keys().hasOnly(['d','cmd_pain','cmd_patis','cmd_gateau','note_gateau','livre','charge','invendu','caisse','envoi_pain','envoi_patis','envoi_gateau','livraison','reception'])
+            && request.resource.data.d is string
+            && request.resource.data.d.size() == 10);
+    }
+
+    match /depot_reglages/{doc} {
+      allow read;
+      allow write: if request.resource == null
+        || request.resource.data.keys().hasOnly(['groupePain','groupePatis','groupeFournil','nomDepot','telWa','heurePain','heurePatis']);
     }
 
     match /{document=**} { allow read, write: if false; }
